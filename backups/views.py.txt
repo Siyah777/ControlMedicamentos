@@ -1,0 +1,118 @@
+from django.shortcuts import render, redirect
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
+from django.http import HttpResponse
+from io import BytesIO
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas  # Usamos ReportLab para crear el PDF
+from django.shortcuts import get_object_or_404
+from django.http import JsonResponse
+from Inventarios.models import Producto
+from .models import Venta, Item
+
+def obtener_producto_id(Producto):
+    # Buscar el producto por nombre (puedes cambiar la búsqueda según tus necesidades)
+    id = Producto.objects.get(nombre=Producto)
+    return id
+
+def obtener_precio_unitario(id):
+    if id:
+        precio_unitario=Producto.precio_unitario
+        return precio_unitario
+    
+def agregar_venta(precio_unitario, request):
+    if request.method == "POST":
+        # Crear una nueva venta (sale del proceso anterior)
+        venta = Venta.objects.create()  # Aquí creas una venta vacía
+
+        # Agregar los items a la venta desde el formulario
+        items = []
+        for item_data in request.POST.getlist('items'):  # Asumiendo que los items vienen como lista en POST
+            producto = Producto.objects.get(id=item_data['producto_id'])
+            
+            # Crear el item de la venta
+            item = Item.objects.create(
+                venta=venta,
+                producto=producto,
+                cantidad_vendida=item_data['cantidad'],
+                precio_unitario=precio_unitario  # Precio unitario importado del producto
+            )
+            # Calcular el subtotal y el total
+            item.subtotal = item.cantidad_vendida * item.precio_unitario
+            item.total = item.subtotal
+            item.save()  # Guardar el item con los nuevos cálculos
+            items.append(item)
+
+        # Recalcular el subtotal y total de la venta
+        venta.subtotal = sum(item.subtotal for item in items)
+        venta.total = sum(item.total for item in items)
+        venta.save()  # Guardar la venta después de calcular los totales
+
+        # Generar el PDF de la venta
+        pdf = generar_pdf(venta)
+
+        # Enviar el PDF por correo
+        enviar_correo(pdf)
+
+        return redirect('ventas:detalle', venta_id=venta.id)
+
+    return render(request, 'ventas/agregar_venta.html')
+
+def generar_pdf(venta):
+    # Crear un objeto BytesIO para almacenar el PDF
+    buffer = BytesIO()
+    
+    # Crear un objeto canvas con reportlab para generar el PDF
+    p = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter  # Dimensiones de la página
+
+    # Escribir el título y detalles de la venta
+    p.setFont("Helvetica", 12)
+    p.drawString(100, height - 40, f"Factura de Venta - ID: {venta.id}")
+    p.drawString(100, height - 60, f"Fecha: {venta.fecha}")
+
+    # Agregar los detalles de los items
+    y_position = height - 100
+    p.drawString(100, y_position, "Producto")
+    p.drawString(300, y_position, "Cantidad")
+    p.drawString(400, y_position, "Precio Unitario")
+    p.drawString(500, y_position, "Subtotal")
+    y_position -= 20
+
+    for item in venta.items.all():
+        p.drawString(100, y_position, item.producto.nombre)
+        p.drawString(300, y_position, str(item.cantidad_vendida))
+        p.drawString(400, y_position, f"${item.precio_unitario:.2f}")
+        p.drawString(500, y_position, f"${item.subtotal:.2f}")
+        y_position -= 20
+
+    # Agregar el total
+    p.drawString(400, y_position - 20, f"Total: ${venta.total:.2f}")
+
+    # Finalizar el PDF
+    p.showPage()
+    p.save()
+
+    # Obtener el contenido del PDF generado
+    pdf = buffer.getvalue()
+    buffer.close()
+    
+    return pdf
+
+def enviar_correo(pdf):
+    # Enviar el PDF por correo electrónico
+    subject = "Factura de Venta"
+    message = "Adjuntamos la factura de su venta."
+    email_from = "tu-email@dominio.com"
+    recipient_list = ["cliente@dominio.com"]
+
+    send_mail(subject, message, email_from, recipient_list, html_message=message, attachments=[('factura.pdf', pdf, 'application/pdf')])
+
+def obtener_precio(request):
+    producto_id = request.GET.get('id', None)  # Obtener el ID del producto desde la URL
+
+    if producto_id:
+        producto = get_object_or_404(Producto, id=producto_id)  # Buscar por ID
+        return JsonResponse({'precio_unitario': producto.precio_unitario})
+    
+    return JsonResponse({'error': 'ID de producto no proporcionado'}, status=400)

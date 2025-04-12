@@ -1,0 +1,23 @@
+{% extends 'admin/base_site.html' %}
+
+{% block content %}
+  <h1>Bienvenido al Dashboard del Admin</h1>
+  
+  {% if messages %}
+    <ul class="messagelist">
+      {% for message in messages %}
+        <li class="message {{ message.level_tag }}">
+          {{ message.message }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2>Productos con stock bajo:</h2>
+  <ul>
+    {% for producto in productos_bajos %}
+      <li>{{ producto.nombre }} - Stock actual: {{ producto.cantidad }}</li>
+    {% endfor %}
+  </ul>
+
+{% endblock %}

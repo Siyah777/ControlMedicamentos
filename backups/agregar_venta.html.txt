@@ -1,0 +1,54 @@
+<form method="post">
+  {% csrf_token %}
+  
+  <label for="producto">Producto:</label>
+  <select id="producto" name="producto">
+      {% for producto in productos %}
+          <option value="{{ producto.id }}" data-precio="{{ producto.precio_unitario }}" data-descuento="{{ producto.descuento }}">
+              {{ producto.nombre }}
+          </option>
+      {% endfor %}
+  </select>
+
+  <label for="precio_unitario">Precio Unitario:</label>
+  <input type="text" id="precio_unitario" name="precio_unitario" readonly>
+
+  <label for="descuento">Descuento:</label>
+  <input type="text" id="descuento" name="descuento" readonly>
+
+  <label for="cantidad_vendida">Cantidad:</label>
+  <input type="number" id="cantidad_vendida" name="cantidad_vendida" value="1">
+
+  <label for="subtotal">Subtotal:</label>
+  <input type="text" id="subtotal" name="subtotal" readonly>
+
+  <button type="submit">Agregar Venta</button>
+</form>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+      let productoSelect = document.getElementById("producto");
+      let precioInput = document.getElementById("precio_unitario");
+      let descuentoInput = document.getElementById("descuento");
+      let cantidadInput = document.getElementById("cantidad_vendida");
+      let subtotalInput = document.getElementById("subtotal");
+
+      function actualizarValores() {
+          let selectedOption = productoSelect.options[productoSelect.selectedIndex];
+          let precio = parseFloat(selectedOption.getAttribute("data-precio")) || 0;
+          let descuento = parseFloat(selectedOption.getAttribute("data-descuento")) || 0;
+          let cantidad = parseInt(cantidadInput.value) || 1;
+          
+          let subtotal = precio * cantidad * (1 - descuento);
+
+          precioInput.value = precio.toFixed(2);
+          descuentoInput.value = descuento.toFixed(2);
+          subtotalInput.value = subtotal.toFixed(2);
+      }
+
+      productoSelect.addEventListener("change", actualizarValores);
+      cantidadInput.addEventListener("input", actualizarValores);
+
+      actualizarValores(); // Llamar una vez al inicio
+  });
+</script>

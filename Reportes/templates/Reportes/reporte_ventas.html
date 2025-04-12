@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Reporte de Ventas</h2>
+
+    <form method="GET" class="mb-3">
+        <label for="fecha_inicio">Fecha Inicio:</label>
+        <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}">
+
+        <label for="fecha_fin">Fecha Fin:</label>
+        <input type="date" name="fecha_fin" value="{{ fecha_fin }}">
+
+        <button type="submit">Generar Reporte</button>
+    </form>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID Venta</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for venta in ventas %}
+            <tr>
+                <td>{{ venta.id }}</td>
+                <td>{{ venta.fecha }}</td>
+                <td>{{ venta.cliente.nombre }}</td>
+                <td>${{ venta.total }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No hay ventas en este período</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h4>Total de Ventas: ${{ total_ventas }}</h4>
+</div>
+{% endblock %}
