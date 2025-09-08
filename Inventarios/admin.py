@@ -26,7 +26,7 @@ class ProductoAdmin(admin.ModelAdmin):
     'fecha_vencimiento', 
     'tiempo_restante',
     'presentacion',
-    'descuento',
+    'porcentaje_descuento',
     'observaciones',
     'stock_minimo',
     )
@@ -35,7 +35,8 @@ class ProductoAdmin(admin.ModelAdmin):
     list_filter = ('fabricante', 'fecha_vencimiento', 'categoria')
     ordering = ('fecha_vencimiento',)
     actions = ['exportar_excel']
-
+    list_per_page = 10  # Limitar a 10 elementos por página
+    
     def save_model(self, request, obj, form, change):
         # Después de guardar el objeto, verificamos el stock
         if obj.cantidad <= obj.stock_minimo:
@@ -125,7 +126,7 @@ class ProductoAdmin(admin.ModelAdmin):
                 producto.precio_unitario,
                 producto.fecha_compra,
                 producto.fecha_vencimiento,
-                producto.descuento,
+                producto.porcentaje_descuento,
                 producto.observaciones,
                 producto.stock_minimo,
             ])

@@ -1,9 +1,154 @@
+{% load static %}
+
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <title>Inicio</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="{% static 'favicon.png' %}">
+    <title>Venta de Medicamentos Ilopango</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffebf0; /* Rosa claro */
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 60px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            position: relative;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .admin-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .admin-btn:hover {
+            background: #2980b9;
+        }
+        .medicamentos {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .medicamento {
+            width: 250px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #ecf0f1;
+            text-align: center;
+            margin: 10px;
+            animation: mover 3s infinite alternate;
+        }
+        .medicamento img {
+            width: 100%;
+            border-radius: 8px;
+        }
+        @keyframes mover {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        /* Carrusel */
+        .carousel-container {
+            width: 80%;
+            margin: 20px auto;
+            overflow: hidden;
+            position: relative;
+            border-radius: 10px;
+        }
+        .carousel {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+        .carousel img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        /* Pie de página */
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 10px;
+            margin-top: 20px;
+        }
+        .footer-content {
+            max-width: 900px;
+            margin: auto;
+        }
+    </style>
 </head>
 <body>
-    <h1>Bienvenido a la página principal</h1>
+    <div class="container">
+        <a href="/admin" class="admin-btn">Control de Medicamentos</a>
+        <h1>Bienvenido a la Tienda de Medicamentos Ilopango</h1>
+        <h2>Encuentra los mejores medicamentos a los mejores precios en Ilopango</h2>
+
+        <div class="medicamentos">
+            <div class="medicamento">
+                <img src="{% static 'img/Paracetamol.jpg' %}" alt="Paracetamol">
+                <h3>Paracetamol</h3>
+                <p>Analgésico y antipirético</p>
+            </div>
+            <div class="medicamento">
+                <img src="{% static 'img/Ibuprofeno.jpg' %}" alt="Ibuprofeno">
+                <h3>Ibuprofeno</h3>
+                <p>Antiinflamatorio y analgésico</p>
+            </div>
+            <div class="medicamento">
+                <img src="{% static 'img/Amoxicilina.jpg' %}" alt="Amoxicilina">
+                <h3>Amoxicilina</h3>
+                <p>Antibiótico de amplio espectro</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carrusel de imágenes -->
+    <div class="carousel-container">
+        <div class="carousel">
+            <img src="{% static 'img/Medicamento1.jpg' %}" alt="Medicamento 1">
+            <img src="{% static 'img/Medicamento2.jpg' %}" alt="Medicamento 2">
+            <img src="{% static 'img/Medicamento3.jpg' %}" alt="Medicamento 3">
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer>
+        <div class="footer-content">
+            <p>Dirección: Frente al Parque de Alcaldia del Distrito de Ilopango</p>
+            <p>Contacto: ventamedicamentosilopango@gmail.com | Teléfono: +503 1234-5678</p>
+            <p>&copy; 2025 Tienda de Medicamentos Ilopango. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Carrusel automático
+        let index = 0;
+        function moveCarousel() {
+            const carousel = document.querySelector('.carousel');
+            index = (index + 1) % 3; // 3 imágenes en el carrusel
+            carousel.style.transform = `translateX(-${index * 100}%)`;
+        }
+        setInterval(moveCarousel, 3000); // Cambia cada 3 segundos
+    </script>
 </body>
 </html>

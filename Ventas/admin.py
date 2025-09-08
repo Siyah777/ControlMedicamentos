@@ -24,14 +24,16 @@ admin.site.index_title = 'Bienvenido al Panel de Control'
 class ItemInline(admin.TabularInline):  
     model = Item
     extra = 1  
-    readonly_fields = ('precio_unitario', 'descuento', 'calcular_subtotal')
+    autocomplete_fields = ['producto']
+    readonly_fields = ('precio_unitario', 'porcentaje_descuento', 'calcular_subtotal')
     
 @admin.register(Venta)
 class VentaAdmin(admin.ModelAdmin):
     list_display = ('id', 'fecha', 'usuario', 'calcular_total', 'descargar_factura')  # Se usa el método correcto
     readonly_fields = ('fecha', 'usuario', 'calcular_total')  # Se usa el método correcto
     inlines = [ItemInline]
-
+    list_per_page = 10  # Limitar a 10 elementos por página
+    
     def calcular_total(self, obj):
         #return obj.calcular_total()
         return "{:.2f}".format(obj.calcular_total())
@@ -102,7 +104,7 @@ class VentaAdmin(admin.ModelAdmin):
             p.drawString(margin_left, y_position, item.producto.nombre)
             p.drawString(250, y_position, str(item.cantidad_vendida))
             p.drawString(350, y_position, f"{item.precio_unitario:.2f}")
-            p.drawString(450, y_position, f"{item.descuento * 100:.2f}%")  # Descuento en porcentaje
+            p.drawString(450, y_position, f"{item.porcentaje_descuento:}%")  # Descuento en porcentaje
             p.drawString(550, y_position, f"{item.get_subtotal():.2f}")
             
             y_position -= line_height  # Espaciado entre los productos

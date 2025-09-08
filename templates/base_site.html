@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if title %}{{ title }} | {% endif %}{{ site_title|default:_("Django site admin") }}{% endblock %}
+
+{% block extrahead %}
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+    {{ block.super }}  {# Esto mantiene los estilos y scripts originales del admin #}
+{% endblock %}

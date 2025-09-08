@@ -35,7 +35,7 @@ class Producto(models.Model):
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, default = 0)
     fecha_compra = models.DateField(default=now)
     fecha_vencimiento = models.DateField()
-    descuento = models.DecimalField(max_digits=10, decimal_places=2, default = 0)
+    porcentaje_descuento = models.DecimalField(max_digits=10, decimal_places=0, default = 0)
     observaciones = models.TextField(blank=True, null=True)
     stock_minimo = models.IntegerField(default=5)
     

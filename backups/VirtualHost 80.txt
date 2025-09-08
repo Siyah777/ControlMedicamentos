@@ -1,0 +1,23 @@
+<VirtualHost *:80>
+    ServerAdmin webmaster@localhost
+    ServerName 3.86.0.104
+    DocumentRoot /home/admin/ControlMedicamentos 
+
+    Alias /static /home/admin/ControlMedicamentos/static
+    <Directory /home/admin/ControlMedicamentos/static>
+        Require all granted
+    </Directory>
+
+    <Directory /home/admin/ControlMedicamentos>
+        <Files wsgi.py>
+            Require all granted
+        </Files>
+    </Directory>
+
+    WSGIDaemonProcess ControlMedicamentos python-path=/home/admin/ControlMedicamentos/venv
+    WSGIProcessGroup ControlMedicamentos
+    WSGIScriptAlias /home/admin/ControlMedicamentos/ControlMedicamentos/wsgi.py
+
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>

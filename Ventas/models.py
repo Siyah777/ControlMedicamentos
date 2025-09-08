@@ -54,13 +54,14 @@ class Item(models.Model):
     producto = models.ForeignKey('Inventarios.Producto', on_delete=models.CASCADE)
     cantidad_vendida = models.IntegerField(null=True, blank=True, default=1)
     precio_unitario = models.DecimalField(max_digits=10, decimal_places=2, default = 0)
-    descuento = models.DecimalField(max_digits=10, decimal_places=2, default = 0)
+    porcentaje_descuento = models.DecimalField(max_digits=10, decimal_places=0, default = 0)
     
     def save(self, *args, **kwargs):
         if self.producto:  
             self.precio_unitario = self.producto.precio_unitario  # Asigna el precio del producto seleccionado
-            self.descuento = self.producto.descuento #asigna el descuento del producto seleccionado
-        self.subtotal = self.precio_unitario * self.cantidad_vendida *(1-self.descuento) # Calcula el subtotal
+            self.porcentaje_descuento = self.producto.porcentaje_descuento #asigna el descuento del producto seleccionado
+            descuento = self.porcentaje_descuento/100
+        self.subtotal = self.precio_unitario * self.cantidad_vendida *(1-descuento) # Calcula el subtotal
         
         # Actualizar el inventario restando la cantidad vendida
         if self.producto:
@@ -70,10 +71,12 @@ class Item(models.Model):
         super().save(*args, **kwargs)  # Guarda el objeto
 
     def __str__(self):
-        return f"{self.producto.nombre} - {self.cantidad_vendida} x {self.precio_unitario} x {1-self.descuento}"
+        descuento = self.porcentaje_descuento/100
+        return f"{self.producto.nombre} - {self.cantidad_vendida} x {self.precio_unitario} x {1-descuento}"
     
     def calcular_subtotal(self):
-        return round((self.cantidad_vendida or 0) * (self.precio_unitario or 0) * (1-self.descuento or 0),2)
+        descuento = self.porcentaje_descuento/100
+        return round((self.cantidad_vendida or 0) * (self.precio_unitario or 0) * (1-descuento or 0),2)
 
     def calcular_total(self):
         return self.calcular_subtotal()

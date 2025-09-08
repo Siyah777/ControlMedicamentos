@@ -54,7 +54,8 @@ def generar_reporte_ventas(modeladmin, request, queryset):
 class ReporteVentaAdmin(admin.ModelAdmin):
     list_display = ("id", "start_date", "end_date", "fecha_creacion")
     actions = [generar_reporte_ventas]
-
+    list_per_page = 10  # Limitar a 10 elementos por página
+    
     def check_inventario_alerts(self, request):
         fecha_limite = timezone.now().date() + timedelta(days=30)  # Producto próximo a vencer en los próximos 30 días
         # Aquí verificamos si hay productos con cantidad <= stock_minimo en Inventarios
