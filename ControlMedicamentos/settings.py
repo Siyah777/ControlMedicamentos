@@ -11,7 +11,25 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
+from decouple import Config, Csv, RepositoryEnv
+from pathlib import Path
 import os
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+env = Config(RepositoryEnv(BASE_DIR / '.env'))
+
+ENV_TYPE = env('ENV_TYPE', default='local')
+
+if ENV_TYPE == 'docker':
+    DB_HOST = 'db'
+else:
+    DB_HOST = '127.0.0.1' if ENV_TYPE == 'local' else 'db'
+
+SECRET_KEY = env('SECRET_KEY')
+DEBUG = env('DEBUG', cast=bool, default=True)
+ALLOWED_HOSTS = env('ALLOWED_HOSTS', cast=Csv(), default='127.0.0.1,localhost')
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -31,6 +49,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -79,12 +98,16 @@ WSGI_APPLICATION = 'ControlMedicamentos.wsgi.application'
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+
+    'default': { 
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': env('DB_NAME'),
+        'USER': env('DB_USER'),
+        'PASSWORD': env('DB_PASSWORD'),
+        'HOST': DB_HOST,  
+        'PORT': env('DB_PORT'),  
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -129,3 +152,56 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
+JAZZMIN_SETTINGS = {
+    "site_title": "Panel de administración de Control de Medicamentos",
+    "site_header": "Panel Administrativo",
+    "site_icon": "img/favicon.png",  
+    "site_brand": "ControlMedicamentos",
+    "site_logo": "img/logo.png",
+    "site_logo_classes": "img-circle",
+    "topbar_color": "grey",
+    "site_logo_height": "15px", 
+    "site_logo_width": "auto", 
+    "login_background": "img/login.jpg",
+    "changeform_format": "horizontal_tabs",
+    "show_ui_builder": False,
+    "custom_css": "css/custom.css",
+    "theme": "dark",
+    "welcome_sign": "Administración de Control de Medicamentos",
+    "copyright": "Mundo Farma S. A. de C. V.",
+    "search_model": ["Inventarios.producto", "reportes.reporteventa"],
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "topmenu_links": [
+        {
+            "name": "🏠",
+            "url": "/admin/",  # o la URL de tu interfaz principal
+            "new_window": False,
+            "permissions": [],  # Puedes dejarlo vacío si quieres que todos lo vean
+        },
+        
+        
+    ],
+    
+    "icons": {
+            "auth": "fas fa-users-cog",
+            "auth.user": "fas fa-user",
+            "auth.group": "fas fa-users",
+            "Inventarios.producto": "fas fa-cash-register",
+            "Reportes.reporteventa": "fa-solid fa-money-bill-wave",
+            "Ventas.venta": "fas fa-book",
+            
+        },
+}
+     
+
+JAZZMIN_UI_TWEAKS = {
+    "body_small_text": True,
+    "brand_small_text": False,
+    "accent": "accent-info",
+    "navbar": "navbar-dark navbar-primary",
+    "no_navbar_border": False,
+    "sidebar_nav_small_text": True,
+    "footer_small_text": False,
+    "body_bg": "bg-dark",  # Esto puede cambiar el fondo general
+}
