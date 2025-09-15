@@ -63,6 +63,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -77,7 +78,10 @@ ROOT_URLCONF = 'ControlMedicamentos.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [
+            BASE_DIR / 'templates',                     
+            BASE_DIR / 'frontend' / 'build',            
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -90,6 +94,14 @@ TEMPLATES = [
         },
     },
 ]
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'frontend' / 'build' / 'static',
+    BASE_DIR / 'frontend' / 'build' / 'images', 
+    BASE_DIR / 'static',  
+]
+
+STATIC_URL = '/static/'
 
 WSGI_APPLICATION = 'ControlMedicamentos.wsgi.application'
 

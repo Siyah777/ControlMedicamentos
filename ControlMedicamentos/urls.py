@@ -18,14 +18,27 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from ControlMedicamentos import views
+from django.urls import path, re_path
+from ControlMedicamentos.views import index
 from django.urls import get_resolver, URLPattern, URLResolver
+from django.conf import settings
+from django.conf.urls.static import static
+from django.urls import path, re_path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('Ventas/', include('Ventas.urls')),
-    path('', views.home, name='home'),
 ]
 
+# Servir imágenes y otros estáticos en desarrollo
+if settings.DEBUG:
+    urlpatterns += static('/images/', document_root=settings.BASE_DIR / 'frontend' / 'build' / 'images')
+    urlpatterns += static('/static/', document_root=settings.BASE_DIR / 'frontend' / 'build' / 'static')
+
+# Solo al final, capturar todas las demás rutas para React
+urlpatterns += [
+    re_path(r'^.*$', index),
+]    
 # 🔹 Llamar la función DESPUÉS de definir urlpatterns
 def listar_urls():
     resolver = get_resolver()

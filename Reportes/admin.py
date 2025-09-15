@@ -12,7 +12,7 @@ from django.db.models import F
 from django.db.models import Q  # Para usar OR en el filtro
 from django.contrib import messages
 
-@admin.action(description="Exportar Reporte de Ventas a Excel")
+@admin.action(description="Exportar Reporte de Ventas a WORD")
 def generar_reporte_ventas(modeladmin, request, queryset):
     """ Exporta las ventas en el rango de fechas del ReporteVenta a un archivo Excel. """
     
